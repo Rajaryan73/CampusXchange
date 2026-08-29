@@ -1,0 +1,264 @@
+/* CampusXchange - Enhanced Styles with Law Gate Spotlight & Interactive Components */
+
+:root {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --accent: #f97316;
+  --bg-app: #f8fafc;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+}
+
+.dark {
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --accent: #fb923c;
+  --bg-app: #090d16;
+  --bg-card: #131b2e;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-subtle: #1e293b;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Phone Mockup Frame Simulation */
+.mobile-frame-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: calc(100vh - 65px);
+  padding: 1.5rem 0.5rem 3rem 0.5rem;
+  background: radial-gradient(circle at top, #e2e8f0 0%, #cbd5e1 100%);
+}
+.dark .mobile-frame-container {
+  background: radial-gradient(circle at top, #1e293b 0%, #0b0f19 100%);
+}
+
+.phone-mockup {
+  width: 412px;
+  height: 860px;
+  max-height: 90vh;
+  background-color: var(--bg-app);
+  border-radius: 46px;
+  border: 10px solid #1e293b;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-notch {
+  width: 120px;
+  height: 24px;
+  background: #1e293b;
+  border-radius: 0 0 16px 16px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+
+.desktop-view {
+  max-width: 1280px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Badge animations */
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+.pulse-badge {
+  animation: pulse-subtle 2.5s infinite ease-in-out;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.3), 0 0 30px rgba(236, 72, 153, 0.2); }
+  50% { box-shadow: 0 0 25px rgba(99, 102, 241, 0.6), 0 0 45px rgba(245, 158, 11, 0.4); }
+}
+
+.lawgate-spotlight-box {
+  animation: glow-pulse 3s infinite ease-in-out;
+}
+
+.product-card {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+.dark .product-card:hover {
+  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(99, 102, 241, 0.2);
+}
+
+/* Chat bubble styling */
+.bubble-me {
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+  color: #ffffff;
+  border-radius: 18px 18px 4px 18px;
+}
+.bubble-them {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border-radius: 18px 18px 18px 4px;
+}
+.dark .bubble-them {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+
+/* Tags */
+.tag-sell {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+.dark .tag-sell {
+  background-color: #1e293b;
+  color: #60a5fa;
+}
+
+.tag-rent {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+.dark .tag-rent {
+  background-color: #292524;
+  color: #fbbf24;
+}
+
+.tag-free {
+  background-color: #dcfce7;
+  color: #166534;
+}
+.dark .tag-free {
+  background-color: #14532d;
+  color: #86efac;
+}
+
+/* PG Specific Badges */
+.tag-pg {
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+  color: #5b21b6;
+  border: 1px solid #c4b5fd;
+}
+.dark .tag-pg {
+  background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%);
+  color: #c4b5fd;
+  border: 1px solid #4c1d95;
+}
+
+.tag-flatmate {
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  color: #9d174d;
+  border: 1px solid #f472b6;
+}
+.dark .tag-flatmate {
+  background: linear-gradient(135deg, #500724 0%, #2e0819 100%);
+  color: #f472b6;
+  border: 1px solid #831843;
+}
+
+.amenity-chip {
+  background: #f1f5f9;
+  color: #334155;
+}
+.dark .amenity-chip {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+.modal-enter {
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Law Gate Spotlight & High Visibility Section */
+.lawgate-glow-border {
+  background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
+  padding: 3px;
+  border-radius: 1.75rem;
+}
+.lawgate-glow-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.99) 0%, rgba(248,250,252,0.99) 100%);
+  border-radius: calc(1.75rem - 3px);
+}
+.dark .lawgate-glow-card {
+  background: linear-gradient(180deg, rgba(15,23,42,0.99) 0%, rgba(10,15,29,0.99) 100%);
+}
+
+.lawgate-badge-highlight {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+
+.lawgate-tab-active {
+  background: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+.dark .lawgate-tab-active {
+  background: #6366f1;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+/* Drag-and-Drop Upload Area */
+.file-upload-box {
+  border: 2px dashed #cbd5e1;
+  transition: all 0.2s ease;
+}
+.dark .file-upload-box {
+  border-color: #334155;
+}
+.file-upload-box:hover {
+  border-color: #6366f1;
+  background-color: rgba(99, 102, 241, 0.05);
+}

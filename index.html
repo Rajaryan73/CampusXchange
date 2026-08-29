@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusXchange - Local Marketplace for Hostel, PG & Day Scholar Students</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Top Global College & Campus Node Bar -->
+  <div class="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800 flex items-center justify-between z-50 sticky top-0">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span class="font-semibold text-slate-300">Select College / Campus Node:</span>
+      <select id="college-selector-select" class="bg-slate-800 text-slate-100 text-xs rounded-lg px-2.5 py-1 border border-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        <!-- Dynamically populated -->
+      </select>
+
+      <span class="hidden sm:inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 text-[10px] font-bold border border-emerald-800/60">
+        <i data-lucide="shield-check" class="w-3 h-3 text-emerald-400"></i> LPU ID Verified
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-4">
+      <!-- Device Viewport Switcher -->
+      <button onclick="app.toggleViewMode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 transition">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-400"></i>
+        <span id="viewmode-toggle-text">Mobile App View</span>
+      </button>
+
+      <!-- Theme Switcher -->
+      <button onclick="app.toggleTheme()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 transition" title="Toggle Dark/Light Mode">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Viewport Container -->
+  <div id="main-viewport-wrapper" class="bg-slate-50 dark:bg-slate-950 min-h-screen">
+    
+    <div id="app-container" class="desktop-view p-4 md:p-6">
+      
+      <!-- Mobile Notch -->
+      <div id="mobile-notch" class="phone-notch hidden"></div>
+
+      <!-- App Header & Navigation -->
+      <header id="desktop-header-nav" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 mb-6 sticky top-12 z-40 shadow-sm">
+        <div class="flex items-center justify-between gap-4">
+          
+          <!-- Logo & Campus Badge -->
+          <div class="flex items-center gap-3 cursor-pointer" onclick="app.setView('explore')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-600/30">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">Campus<span class="text-indigo-600 dark:text-indigo-400">Xchange</span></span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Hostel & PG Hub</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Buy • Sell • Rent • Law Gate PGs & Free Notes</p>
+            </div>
+          </div>
+
+          <!-- Navigation Links -->
+          <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-xl">
+            <button onclick="app.setView('explore')" data-nav-view="explore" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 transition flex items-center gap-1.5">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+              <span>Marketplace & PGs</span>
+            </button>
+            <button onclick="app.setView('chat')" data-nav-view="chat" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-900 transition flex items-center gap-1.5 relative">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+              <span>Chats & Visits</span>
+              <span id="chat-unread-badge" class="w-4 h-4 bg-indigo-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center">1</span>
+            </button>
+            <button onclick="app.setView('iso')" data-nav-view="iso" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-900 transition flex items-center gap-1.5">
+              <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-500"></i>
+              <span>ISO Wanted Board</span>
+            </button>
+            <button onclick="app.setView('profile')" data-nav-view="profile" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-900 transition flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+              <span>My Profile</span>
+            </button>
+          </nav>
+
+          <!-- Search & Post Listing CTA -->
+          <div class="flex items-center gap-3">
+            <button onclick="app.openPostModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md shadow-indigo-600/25 flex items-center gap-1.5 transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ List Item / PG Room</span>
+            </button>
+
+            <div onclick="app.setView('profile')" class="cursor-pointer flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Profile" class="w-8 h-8 rounded-full object-cover border border-indigo-500">
+            </div>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT SECTIONS -->
+      <main class="flex-1 space-y-8">
+
+        <!-- 1. EXPLORE & MARKETPLACE VIEW -->
+        <section id="view-explore" class="space-y-8">
+          
+          <!-- Campus Banner for Hostels & Day Scholars -->
+          <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-6 md:p-8 text-white shadow-xl shadow-indigo-500/15 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-2 z-10 max-w-2xl">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> LPU Official Student Marketplace + Day Scholar Hub
+              </div>
+              <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
+                Hostel Essentials, Zero Brokerage PGs & Free Senior Notes
+              </h2>
+              <p class="text-xs md:text-sm text-indigo-100 font-medium leading-relaxed">
+                Connect with 30,000+ hostellers (BH1-BH8, GH1-GH6) & Law Gate day scholars. Find AC rooms 200m from Gate 1, kettles, coolers, cycles, and FREE 100% toppers handwritten notes!
+              </p>
+
+              <!-- Quick Action Badges -->
+              <div class="flex items-center gap-3 pt-2 flex-wrap">
+                <button onclick="app.filterByCategory('pg_rooms')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-600 font-bold text-xs shadow-md hover:bg-slate-50 transition flex items-center gap-1.5">
+                  <i data-lucide="home" class="w-4 h-4 fill-indigo-500"></i>
+                  <span>Explore Law Gate PGs</span>
+                </button>
+
+                <button onclick="app.filterByCategory('books')" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-slate-900 font-bold text-xs shadow-md hover:bg-emerald-300 transition flex items-center gap-1.5">
+                  <i data-lucide="gift" class="w-4 h-4 text-slate-900"></i>
+                  <span>Get Free Notes & PYQs</span>
+                </button>
+
+                <button onclick="app.openMapModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5">
+                  <i data-lucide="map" class="w-4 h-4 text-amber-300"></i>
+                  <span>View Campus Gate Radius Map</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="absolute -right-8 -bottom-8 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+          </div>
+
+          <!-- LIVE STATS & TRUST METRICS BAR -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="p-3 text-center border-r border-slate-100 dark:border-slate-800">
+              <div class="text-xl md:text-2xl font-black text-indigo-600 dark:text-indigo-400">30,000+</div>
+              <div class="text-[11px] text-slate-500 font-semibold uppercase">Active LPU Students</div>
+            </div>
+            <div class="p-3 text-center border-r border-slate-100 dark:border-slate-800">
+              <div class="text-xl md:text-2xl font-black text-emerald-600 dark:text-emerald-400">₹0 Brokerage</div>
+              <div class="text-[11px] text-slate-500 font-semibold uppercase">100% Direct P2P Deals</div>
+            </div>
+            <div class="p-3 text-center border-r border-slate-100 dark:border-slate-800">
+              <div class="text-xl md:text-2xl font-black text-amber-600 dark:text-amber-400">200 Meters</div>
+              <div class="text-[11px] text-slate-500 font-semibold uppercase">Law Gate to Gate 1/2</div>
+            </div>
+            <div class="p-3 text-center">
+              <div class="text-xl md:text-2xl font-black text-purple-600 dark:text-purple-400">100% Free</div>
+              <div class="text-[11px] text-slate-500 font-semibold uppercase">Senior Exam Giveaway</div>
+            </div>
+          </div>
+
+
+          <!-- INTERACTIVE CAMPUS GATE RADIUS FILTER & MAP TOGGLE -->
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="footprints" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Distance Radius from LPU Main Gate:</span>
+              </div>
+
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto">
+                <button onclick="app.filterByRadius('all')" id="radius-btn-all" class="px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition flex-shrink-0">
+                  All Distances
+                </button>
+                <button onclick="app.filterByRadius('200m')" id="radius-btn-200m" class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition flex-shrink-0">
+                  ⚡ 200m (Law Gate 1/2)
+                </button>
+                <button onclick="app.filterByRadius('500m')" id="radius-btn-500m" class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition flex-shrink-0">
+                  🚶 Within 500m Walk
+                </button>
+                <button onclick="app.filterByRadius('1km')" id="radius-btn-1km" class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition flex-shrink-0">
+                  🚴 1 KM (Maheru / Chaheru)
+                </button>
+                <button onclick="app.filterByRadius('city')" id="radius-btn-city" class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition flex-shrink-0">
+                  🚌 Phagwara / Jalandhar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter Ribbon -->
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              
+              <!-- Search Bar -->
+              <div class="relative flex-1 w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="search-input" type="text" placeholder="Search PG rooms, free notes, kettles, coolers, Casio 991, cycle..." 
+                       class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-xs md:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+              </div>
+
+              <!-- Location / Hostel / PG Dropdown -->
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-indigo-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <select id="hostel-filter-select" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl pl-9 pr-8 py-2.5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none">
+                    <!-- Populated dynamically -->
+                  </select>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Listing Type Filter Pills -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex-wrap">
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button data-type-filter="all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
+                  All
+                </button>
+                <button data-type-filter="pg" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 transition flex items-center gap-1">
+                  <i data-lucide="home" class="w-3 h-3 text-purple-500"></i> 🏠 PG & Flatmates
+                </button>
+                <button data-type-filter="free" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition flex items-center gap-1">
+                  <i data-lucide="gift" class="w-3 h-3 text-emerald-600"></i> 🎁 FREE / Notes
+                </button>
+                <button data-type-filter="sell" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 transition flex items-center gap-1">
+                  <i data-lucide="shopping-bag" class="w-3 h-3 text-blue-500"></i> Buy / Sell
+                </button>
+                <button data-type-filter="rent" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 transition flex items-center gap-1">
+                  <i data-lucide="repeat" class="w-3 h-3 text-amber-500"></i> Item Rent
+                </button>
+              </div>
+
+              <!-- Student Verification Toggle Filter -->
+              <button id="verified-toggle-btn" onclick="app.toggleVerifiedOnly()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+                <span>Shield Verified Students Only</span>
+              </button>
+
+              <span id="products-count-badge" class="text-xs text-slate-400 font-mono">
+                Loading listings...
+              </span>
+            </div>
+          </div>
+
+          <!-- Category Horizontal Carousel -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400">Browse Categories</h3>
+            </div>
+            <div id="categories-container" class="flex items-center gap-2.5 overflow-x-auto pb-2 no-scrollbar">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Listings Card Grid -->
+          <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
+            <!-- Populated dynamically by app.renderFeed() -->
+          </div>
+
+          <!-- CAMPUS NOTICE BOARD & EXCHANGES FEED -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+                  <i data-lucide="bell" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-base text-slate-900 dark:text-white">LPU Campus Live Notice Board</h4>
+                  <p class="text-xs text-slate-400">Senior clearance updates, Law Gate openings & Lost & Found</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="notice-board-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- STUDENT REVIEWS & TESTIMONIALS CAROUSEL -->
+          <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-3xl p-6 md:p-8 shadow-lg space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 uppercase">Real LPU Student Stories</span>
+                <h4 class="text-xl md:text-2xl font-black mt-1">Loved by 30,000+ LPU Hostellers & Day Scholars</h4>
+              </div>
+              <button onclick="app.setView('profile')" class="px-4 py-2 rounded-xl bg-white text-indigo-900 font-bold text-xs shadow hover:bg-slate-100 transition">
+                Share Your Story
+              </button>
+            </div>
+
+            <div id="testimonials-container" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- FREQUENTLY ASKED QUESTIONS (FAQ) SECTION -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 shadow-sm space-y-6">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-extrabold text-lg text-slate-900 dark:text-white">LPU Campus Marketplace FAQ</h4>
+                <p class="text-xs text-slate-400">Got questions about zero brokerage PGs, notes or student verification?</p>
+              </div>
+            </div>
+
+            <div id="faq-container" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. IN-APP CHAT VIEW -->
+        <section id="view-chat" class="hidden">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col md:flex-row h-[750px] max-h-[85vh]">
+            
+            <div class="w-full md:w-80 border-r border-slate-200 dark:border-slate-800 flex flex-col bg-slate-50/50 dark:bg-slate-900/50">
+              <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="messages-square" class="w-5 h-5 text-indigo-600"></i>
+                  <span>Hostel & PG Messages</span>
+                </h3>
+                <p class="text-xs text-slate-400">Direct peer negotiation & room visits</p>
+              </div>
+
+              <div id="chat-threads-list" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+                <!-- Chat threads inserted here -->
+              </div>
+            </div>
+
+            <div id="chat-active-panel" class="flex-1 flex flex-col bg-white dark:bg-slate-900">
+              <!-- Active conversation rendered here -->
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 3. ISO (IN SEARCH OF) COMMUNITY BOARD -->
+        <section id="view-iso" class="hidden space-y-6">
+          <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-6 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg shadow-indigo-600/20">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> Hostel & Day Scholar Wanted Board
+              </div>
+              <h3 class="text-xl md:text-2xl font-extrabold">Emergency Need? Flatmate or Tools? Ask Mates!</h3>
+              <p class="text-xs md:text-sm text-indigo-100">Need a flatmate for 2BHK, cycle pump, formal blazer, or soldering iron? Broadcast here.</p>
+            </div>
+
+            <button onclick="app.openNewISOModal()" class="px-4 py-2.5 rounded-xl bg-white text-indigo-600 hover:bg-indigo-50 font-bold text-xs shadow-md transition flex items-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ Post Request</span>
+            </button>
+          </div>
+
+          <div id="iso-requests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- 4. PROFILE & SAVED ITEMS VIEW -->
+        <section id="view-profile" class="hidden">
+          <!-- Populated by app.renderProfile() -->
+        </section>
+
+      <!-- COMPREHENSIVE LPU CAMPUS MARKETPLACE FOOTER -->
+      <footer class="mt-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 md:p-10 shadow-sm space-y-8">
+        
+        <!-- Top Row: Brand, Tagline & Stats -->
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-8 border-b border-slate-100 dark:border-slate-800">
+          <div class="space-y-2 max-w-md">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-600/30">
+                <i data-lucide="store" class="w-5 h-5"></i>
+              </div>
+              <span class="font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">Campus<span class="text-indigo-600 dark:text-indigo-400">Xchange</span></span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">LPU Edition</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Lovely Professional University's official student-to-student marketplace. Connecting 30,000+ hostellers (BH1-BH8, GH1-GH6) & day scholars across Law Gate, Phagwara, Jalandhar & Maheru with zero brokerage.
+            </p>
+          </div>
+
+          <!-- Trust Badges & Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+            <div class="p-3 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 text-center">
+              <div class="text-lg font-black text-indigo-600 dark:text-indigo-400">600+ Acres</div>
+              <div class="text-[10px] text-slate-500 font-semibold uppercase">LPU Campus Covered</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/40 text-center">
+              <div class="text-lg font-black text-emerald-600 dark:text-emerald-400">₹0 Brokerage</div>
+              <div class="text-[10px] text-slate-500 font-semibold uppercase">100% Student Direct</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/40 text-center col-span-2 sm:col-span-1">
+              <div class="text-lg font-black text-amber-600 dark:text-amber-400">100% Verified</div>
+              <div class="text-[10px] text-slate-500 font-semibold uppercase">LPU Student IDs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Columns: Quick Navigation, Handover Spots, Safety & Emergency -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+          
+          <!-- Column 1: On-Campus Hubs -->
+          <div class="space-y-2.5">
+            <h5 class="font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-500"></i> On-Campus Hubs
+            </h5>
+            <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+              <li>🏢 <strong>UniMall:</strong> Central Food Court & Nescafe</li>
+              <li>🛏️ <strong>Boys Hostels:</strong> BH-1 to BH-8 Common Lawns</li>
+              <li>🌸 <strong>Girls Hostels:</strong> GH-1 to GH-6 Security Lounges</li>
+              <li>🔬 <strong>Academic Blocks:</strong> Block 34 (Mech), Block 38 (CSE)</li>
+              <li>📚 <strong>Central Library:</strong> Study Steps & Robo Park</li>
+              <li>🏟️ <strong>Sports Complex:</strong> Shanti Devi Mittal Stadium</li>
+            </ul>
+          </div>
+
+          <!-- Column 2: Day Scholar PG Network -->
+          <div class="space-y-2.5">
+            <h5 class="font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-purple-500"></i> Day Scholar PG Network
+            </h5>
+            <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+              <li>📍 <strong>Law Gate Hub:</strong> 200m from Gate 1/2 (Chai Sutta Bar)</li>
+              <li>📍 <strong>Maheru Village:</strong> Low Budget PGs from ₹3,500/mo</li>
+              <li>📍 <strong>Phagwara City:</strong> Model Town & GT Road 2BHKs</li>
+              <li>📍 <strong>Jalandhar:</strong> Rama Mandi & Cantt Direct Auto Route</li>
+              <li>📍 <strong>Chaheru:</strong> Near Highway Flyover Flats</li>
+            </ul>
+          </div>
+
+          <!-- Column 3: Safe Handover Guidelines -->
+          <div class="space-y-2.5">
+            <h5 class="font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> Student Safety Pledge
+            </h5>
+            <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+              <li>✓ <strong>Public Meetups:</strong> Always meet at UniMall or Hostel Gates</li>
+              <li>✓ <strong>Live Testing:</strong> Test kettles, monitors & cycles before payment</li>
+              <li>✓ <strong>ID Verification:</strong> Check student registration card on deal</li>
+              <li>✓ <strong>Zero Upfront Tokens:</strong> Never transfer token before room visit</li>
+            </ul>
+          </div>
+
+          <!-- Column 4: LPU Emergency Contacts -->
+          <div class="space-y-2.5">
+            <h5 class="font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5 text-rose-500"></i> Campus Helplines
+            </h5>
+            <div class="space-y-2 text-slate-600 dark:text-slate-400">
+              <p class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
+                🚑 <strong>UniHospital 24x7 Ambulance:</strong><br>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">01824-517000 / Ext: 7000</span>
+              </p>
+              <p class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
+                🛡️ <strong>Security Gate 1 & 2 Control:</strong><br>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-200">Ext: 1100 / 1102</span>
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Row: Copyright & Developer Note -->
+        <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <p>© 2026 CampusXchange • Built for Lovely Professional University (LPU), Phagwara, Punjab.</p>
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1 text-slate-500"><i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500 fill-rose-500"></i> Made by LPU Hostellers for Students</span>
+          </div>
+        </div>
+
+      </footer>
+
+      </main>
+
+      <!-- MOBILE BOTTOM NAVIGATION -->
+      <div id="mobile-bottom-bar" class="hidden md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-2 z-40">
+        <div class="grid grid-cols-4 gap-1">
+          <button onclick="app.setView('explore')" data-mobile-nav="explore" class="py-1.5 flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Explore</span>
+          </button>
+
+          <button onclick="app.setView('chat')" data-mobile-nav="chat" class="py-1.5 flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 relative">
+            <i data-lucide="message-square" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Chats</span>
+            <span id="mobile-chat-badge" class="absolute top-1 right-6 w-2 h-2 bg-indigo-600 rounded-full"></span>
+          </button>
+
+          <button onclick="app.setView('iso')" data-mobile-nav="iso" class="py-1.5 flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+            <i data-lucide="megaphone" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Wanted</span>
+          </button>
+
+          <button onclick="app.setView('profile')" data-mobile-nav="profile" class="py-1.5 flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Profile</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRODUCT / PG DETAIL POPUP MODAL -->
+  <div id="product-detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden modal-enter relative p-6">
+      <button onclick="app.closeProductModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition z-10">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="product-modal-content">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE CAMPUS & PG MAP MODAL -->
+  <div id="campus-map-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden modal-enter relative p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+            <i data-lucide="map" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">🗺️ LPU Campus & Law Gate Distance Map</h3>
+            <p class="text-xs text-slate-400">Interactive distance key from LPU Gate 1, Gate 2 & Gate 4</p>
+          </div>
+        </div>
+
+        <button onclick="app.closeMapModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Visual Campus Map Mockup -->
+      <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-slate-900 p-4 border border-slate-800 flex flex-col justify-between">
+        <div class="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+
+        <!-- Campus Gate Nodes -->
+        <div class="relative z-10 flex items-center justify-between">
+          <div class="p-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 animate-pulse">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> LPU Gate 1 (Main Entry)
+          </div>
+          <div class="p-2.5 rounded-xl bg-purple-600 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> Law Gate Hub (200m)
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> UniMall (Central)
+          </div>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-3 gap-3 text-center">
+          <div class="p-2 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700 text-xs">
+            🏢 BH1 - BH8 Hostels<br>
+            <span class="text-[10px] text-indigo-400 font-mono">500m inside campus</span>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700 text-xs">
+            🌸 GH1 - GH6 Hostels<br>
+            <span class="text-[10px] text-pink-400 font-mono">400m from Gate 2</span>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700 text-xs">
+            📍 Maheru & Phagwara<br>
+            <span class="text-[10px] text-amber-400 font-mono">1.2 km / 10 min bus</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center justify-between text-xs text-slate-400">
+          <span>📍 Phagwara GT Road Highway</span>
+          <span class="text-emerald-400 font-bold">100% Zero Brokerage Zone</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <button onclick="app.filterByLawGate('all'); app.closeMapModal()" class="py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">
+          Show All Law Gate PGs (200m)
+        </button>
+        <button onclick="app.filterByRadius('1km'); app.closeMapModal()" class="py-2.5 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-700">
+          Show Maheru & City PGs
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST NEW LISTING / PG ROOM MODAL (WITH LIVE FILE UPLOAD & PRESETS) -->
+  <div id="post-listing-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden modal-enter relative p-6 max-h-[90vh] flex flex-col">
+      
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="plus-square" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Post Item, Free Notes or PG Room</h3>
+            <p class="text-xs text-slate-400">List items, notes or zero-brokerage PG accommodation</p>
+          </div>
+        </div>
+
+        <button onclick="app.closePostModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="app.handlePostSubmit(event)" class="overflow-y-auto space-y-4 py-4 pr-1">
+        
+        <!-- Listing Mode (Sell / Rent / PG Room / Flatmate / Free) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">What are you listing?</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold hover:border-indigo-500">
+              <input type="radio" name="type" value="pg_rent" checked class="accent-indigo-600">
+              <span>🏠 PG Room</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold hover:border-indigo-500">
+              <input type="radio" name="type" value="flatmate" class="accent-indigo-600">
+              <span>👥 Flatmate</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold hover:border-indigo-500">
+              <input type="radio" name="type" value="sell" class="accent-indigo-600">
+              <span>🏷️ Item Sale</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold hover:border-indigo-500">
+              <input type="radio" name="type" value="free" class="accent-indigo-600">
+              <span>🎁 Free Notes</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Title</label>
+          <input type="text" name="title" required placeholder="e.g. Law Gate 2-Sharing AC PG / Math 1 Notes / Casio 991CW" value="📍 Law Gate: Double Sharing Room with 3-Time Mess Food & WiFi"
+                 class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+
+        <!-- Category & Condition -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select name="category" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="pg_rooms">🏠 PG Rooms & Flatmates</option>
+              <option value="books">📚 Free Notes & Solved PYQs</option>
+              <option value="electronics">Electronics & Appliances</option>
+              <option value="cycles">Cycles & Commute</option>
+              <option value="furniture">Bedding & Furniture</option>
+              <option value="lab">Lab & Stationery</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Condition / Furnishing</label>
+            <select name="condition" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="Fully Furnished (AC + Bed + Geyser)">Fully Furnished (AC + Bed + Geyser)</option>
+              <option value="Semi Furnished with Kitchen">Semi Furnished with Kitchen</option>
+              <option value="Mint / Like New">Mint / Like New</option>
+              <option value="Handwritten & Solved">Handwritten & Solved</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pricing / Rent -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Rent / Price (₹) [0 for Free]</label>
+            <input type="number" name="price" required placeholder="6800" value="6800"
+                   class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Location / PG Area / Hostel</label>
+            <input type="text" name="hostel" required placeholder="Law Gate / BH-5 / Maheru" value="Law Gate (LPU Main Hub - 200m)"
+                   class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Building / Room No / Distance from Gate</label>
+          <input type="text" name="roomNo" required placeholder="e.g. Royal Heights #302 (200m from Gate 1)" value="Royal Heights #302 (200m from Gate 1)"
+                 class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+
+        <!-- LIVE FILE UPLOAD & PRESET IMAGES -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Listing Image (Upload Custom Photo or Select Preset)</label>
+          
+          <!-- File input for Live Upload -->
+          <div class="file-upload-box p-3 rounded-xl text-center cursor-pointer mb-2 relative">
+            <input type="file" id="post-custom-image-file" accept="image/*" onchange="app.handleCustomImageUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
+            <div id="upload-preview-container" class="flex items-center justify-center gap-2 text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              <span id="upload-label-text">Click or Drag to Upload Photo from Device</span>
+            </div>
+          </div>
+
+          <input type="hidden" id="uploaded-image-url-input" name="uploadedImageUrl" value="">
+
+          <div class="text-[10px] text-slate-400 mb-1">Or Pick Preset Image:</div>
+          <div class="grid grid-cols-4 gap-2">
+            <label class="border-2 border-indigo-500 rounded-xl overflow-hidden cursor-pointer relative aspect-square">
+              <input type="radio" name="imagePreset" value="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&auto=format&fit=crop&q=80" checked class="sr-only">
+              <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=150&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+              <span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white text-center py-0.5">PG Room</span>
+            </label>
+            <label class="border-2 border-transparent hover:border-indigo-400 rounded-xl overflow-hidden cursor-pointer relative aspect-square">
+              <input type="radio" name="imagePreset" value="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&auto=format&fit=crop&q=80" class="sr-only">
+              <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=150&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+              <span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white text-center py-0.5">Free Notes</span>
+            </label>
+            <label class="border-2 border-transparent hover:border-indigo-400 rounded-xl overflow-hidden cursor-pointer relative aspect-square">
+              <input type="radio" name="imagePreset" value="https://images.unsplash.com/photo-1594213114663-d94db9b17125?w=800&auto=format&fit=crop&q=80" class="sr-only">
+              <img src="https://images.unsplash.com/photo-1594213114663-d94db9b17125?w=150&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+              <span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white text-center py-0.5">Kettle</span>
+            </label>
+            <label class="border-2 border-transparent hover:border-indigo-400 rounded-xl overflow-hidden cursor-pointer relative aspect-square">
+              <input type="radio" name="imagePreset" value="https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800&auto=format&fit=crop&q=80" class="sr-only">
+              <img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=150&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+              <span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white text-center py-0.5">Cycle</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Details, Food & Rules</label>
+          <textarea name="description" rows="2" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">Includes 3-time home-style meals, AC, high-speed WiFi, and daily housekeeping. Walking distance from LPU Gate 1.</textarea>
+        </div>
+
+        <!-- Senior Clearance / Verified -->
+        <label class="flex items-center gap-2 cursor-pointer p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60">
+          <input type="checkbox" name="isSeniorClearance" checked class="w-4 h-4 text-indigo-600 rounded">
+          <span class="text-xs text-indigo-900 dark:text-indigo-300 font-semibold">🛡️ Verified LPU Direct Student Listing (Zero Brokerage)</span>
+        </label>
+
+        <!-- Submit -->
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/30 transition">
+          Publish Listing Live
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST NOTIFICATION -->
+  <div id="toast-notification" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900/95 dark:bg-white text-white dark:text-slate-900 shadow-xl border border-slate-700/50 dark:border-slate-200 pointer-events-none">
+    <div class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></div>
+    <span id="toast-text" class="text-xs font-semibold">Notification</span>
+  </div>
+
+  <!-- App Data & Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
